@@ -1,0 +1,103 @@
+
+/* ESTILOS GENERALES */
+* {
+  box-sizing: border-box;
+}
+
+/* PANTALLA DE BIENVENIDA */
+#root .bienvenida {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 40px 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  background-color: #F8F6F0;
+  color: #243B64;
+}
+
+/* TITULO PRINCIPAL */
+#root .bienvenida h1 {
+  width: 100%;
+  margin: 0 0 20px;
+  color: #4A9F88;
+  font-size: 36px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* NOMBRE DEL USUARIO */
+#root .bienvenida h2 {
+  width: 100%;
+  margin: 10px 0;
+  color: #243B64;
+  font-size: 26px;
+  text-align: center;
+}
+
+/* DESCRIPCIONES */
+#root .bienvenida p {
+  width: 100%;
+  margin: 10px 0 25px;
+  color: #526078;
+  font-size: 16px;
+  text-align: center;
+}
+
+/* BOTONES */
+#root .bienvenida button {
+  display: block;
+  width: 230px;
+  min-height: 48px;
+  margin: 9px auto;
+  padding: 12px 20px;
+
+  border: none;
+  border-radius: 10px;
+
+  background-color: #4A9F88;
+  color: #FFFFFF;
+
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* EFECTO AL PASAR EL CURSOR */
+#root .bienvenida button:hover {
+  background-color: #37836F;
+}
+
+/* ACCESIBILIDAD */
+#root .bienvenida button:focus-visible {
+  outline: 3px solid #FFCC00;
+  outline-offset: 3px;
+}
+
+/* PANTALLAS PEQUEÑAS */
+@media (max-width: 600px) {
+  #root .bienvenida {
+    padding: 30px 16px;
+  }
+
+  #root .bienvenida h1 {
+    font-size: 28px;
+  }
+
+  #root .bienvenida h2 {
+    font-size: 22px;
+  }
+
+  #root .bienvenida button {
+    width: 100%;
+    max-width: 280px;
+  }
+}

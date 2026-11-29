@@ -1,0 +1,67 @@
+
+.admin-home {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background-color: #f8f6f1;
+  text-align: center;
+}
+
+.admin-bienvenida {
+  width: 100%;
+  max-width: 450px;
+}
+
+.admin-bienvenida h1 {
+  color: #4ba28d;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.admin-bienvenida h2 {
+  color: #193c70;
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.admin-rol {
+  color: #193c70;
+  font-size: 14px;
+}
+
+.admin-descripcion {
+  color: #193c70;
+  font-size: 14px;
+  margin: 35px 0 25px;
+}
+
+.admin-opciones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-opciones button {
+  width: 200px;
+  padding: 13px;
+  border: none;
+  border-radius: 7px;
+  background-color: #4ba28d;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.admin-opciones button:hover {
+  background-color: #378b77;
+}
+
+@media (max-width: 480px) {
+  .admin-bienvenida h1 {
+    font-size: 23px;
+  }
+}

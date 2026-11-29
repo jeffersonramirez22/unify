@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./TicketSelection.css";
 
-function TicketSelection({ event }) {
+function TicketSelection({ event, onContinuar }) {
     const navigate = useNavigate();
 
     const [quantities, setQuantities] = useState({
@@ -48,11 +48,39 @@ function TicketSelection({ event }) {
 
     const formattedDate = new Date(`${event.date}T12:00:00`)
         .toLocaleDateString("es-SV", {
-            weekday: "short",
             day: "numeric",
-            month: "short",
+            month: "long",
             year: "numeric",
         });
+
+
+    const continuarCompra = () => {
+        const compra = {
+            evento: event.name,
+            eventoId: event.id,
+            categoria: event.category,
+            fechaEvento: event.date,
+            lugar: event.location,
+            imagen: event.image,
+
+            zonas: event.zones
+                .filter((zone) => quantities[zone.id] > 0)
+                .map((zone) => ({
+                    id: zone.id,
+                    nombre: zone.name,
+                    cantidad: quantities[zone.id],
+                    precio: zone.price,
+                    subtotal: zone.price * quantities[zone.id],
+                })),
+
+            cantidadTotal: selectedTickets,
+            subtotal,
+            cargoServicio: serviceCharge,
+            total,
+        };
+
+        onContinuar(compra);
+    };
 
     return (
         <main className="ticket-selection">
@@ -61,15 +89,18 @@ function TicketSelection({ event }) {
                 className="ticket-selection__back"
                 onClick={() => navigate(`/eventos/${event.id}`)}
             >
-                ← Volver al evento
+                ← {event.location}
             </button>
 
-            <h1>Selecciona tus tiquetes</h1>
-            <p className="ticket-selection__subtitle">{event.name}</p>
+            <h1>Selección de entradas</h1>
+
+            <p className="ticket-selection__subtitle">
+                Selecciona las zonas y cantidades de entradas que deseas comprar.
+            </p>
 
             <div className="ticket-selection__layout">
 
-                <section className="ticket-selection__left">
+                <section>
 
                     <div className="ticket-selection__event">
                         <img src={event.image} alt={event.name} />
@@ -77,9 +108,9 @@ function TicketSelection({ event }) {
                         <div>
                             <span>{event.category}</span>
                             <h2>{event.name}</h2>
-                            <p>📅 {formattedDate}</p>
-                            <p>🕒 {event.time}</p>
-                            <p>📍 {event.location}</p>
+                            <p>{formattedDate}</p>
+                            <p>{event.time}</p>
+                            <p>{event.location}</p>
                         </div>
                     </div>
 
@@ -92,7 +123,8 @@ function TicketSelection({ event }) {
                         {event.zones.map((zone) => (
                             <article
                                 key={zone.id}
-                                className={`ticket-zone ${quantities[zone.id] > 0 ? "selected" : ""}`}
+                                className={`ticket-zone ${quantities[zone.id] > 0 ? "selected" : ""
+                                    }`}
                             >
                                 <div className="ticket-zone__description">
                                     <h3>{zone.name}</h3>
@@ -101,7 +133,7 @@ function TicketSelection({ event }) {
 
                                 <div className="ticket-zone__price">
                                     ${zone.price.toFixed(2)}
-                                    <small> por persona</small>
+                                    <small>por persona</small>
                                 </div>
 
                                 <div className="ticket-zone__quantity">
@@ -111,17 +143,19 @@ function TicketSelection({ event }) {
                                         <button
                                             type="button"
                                             onClick={() => updateQuantity(zone, -1)}
-                                            disabled={quantities[zone.id] === 0}
+                                            disabled={(quantities[zone.id] || 0) === 0}
                                         >
                                             −
                                         </button>
 
-                                        <span>{quantities[zone.id]}</span>
+                                        <span>{quantities[zone.id] || 0}</span>
 
                                         <button
                                             type="button"
                                             onClick={() => updateQuantity(zone, 1)}
-                                            disabled={quantities[zone.id] >= zone.available}
+                                            disabled={
+                                                (quantities[zone.id] || 0) >= zone.available
+                                            }
                                         >
                                             +
                                         </button>
@@ -130,7 +164,9 @@ function TicketSelection({ event }) {
 
                                 <div className="ticket-zone__availability">
                                     <small>Disponible:</small>
-                                    <strong>{zone.available - quantities[zone.id]}</strong>
+                                    <strong>
+                                        {zone.available - (quantities[zone.id] || 0)}
+                                    </strong>
                                 </div>
                             </article>
                         ))}
@@ -155,18 +191,31 @@ function TicketSelection({ event }) {
                     </div>
 
                     <div className="ticket-summary__totals">
+                        {event.zones
+                            .filter((zone) => (quantities[zone.id] || 0) > 0)
+                            .map((zone) => (
+                                <p key={zone.id}>
+                                    <span>
+                                        {zone.name} x {quantities[zone.id]}
+                                    </span>
+                                    <strong>
+                                        ${(zone.price * quantities[zone.id]).toFixed(2)}
+                                    </strong>
+                                </p>
+                            ))}
+
                         <p>
-                            Entradas seleccionadas
+                            <span>Entradas seleccionadas</span>
                             <strong>{selectedTickets}</strong>
                         </p>
 
                         <p>
-                            Subtotal
+                            <span>Subtotal</span>
                             <strong>${subtotal.toFixed(2)}</strong>
                         </p>
 
                         <p>
-                            Cargo por servicio
+                            <span>Cargo por servicio</span>
                             <strong>${serviceCharge.toFixed(2)}</strong>
                         </p>
                     </div>
@@ -180,6 +229,7 @@ function TicketSelection({ event }) {
                         className="ticket-summary__continue"
                         type="button"
                         disabled={selectedTickets === 0}
+                        onClick={continuarCompra}
                     >
                         Continuar al pago
                     </button>
