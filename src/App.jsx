@@ -1,12 +1,11 @@
 import AdminHome from "./pages/admin/AdminHome";
 import Registro from "./pages/auth/Registro";
 import {
-  Routes,
-  Route,
   Navigate,
+  Outlet,
   useNavigate,
-  useParams,
-  useLocation
+  useLocation,
+  useParams
 } from "react-router-dom";
 import { useState } from "react";
 
@@ -138,190 +137,33 @@ function App() {
   console.log("RUTA ACTUAL:", location.pathname);
 
   return (
-    <>
-      <Header
-        usuario={usuarioAutenticado}
-        cerrarSesion={() => {
-          cerrarSesion();
-          setCompraPendiente(null);
-          navigate("/login");
-        }}
-      />
+  <>
+    <Header
+      usuario={usuarioAutenticado}
+      cerrarSesion={() => {
+        cerrarSesion();
+        setCompraPendiente(null);
+        navigate("/login");
+      }}
+    />
 
-
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Home onExplorarEventos={() => navigate("/eventos")} />
-          }
-        />
-
-        <Route path="/eventos" element={<Events />} />
-
-        <Route path="/eventos/:id" element={<EventDetailRoute />} />
-
-        <Route
-          path="/eventos/:id/tiquetes"
-          element={
-            <TicketSelectionRoute
-              onContinuar={(compra) => {
-                setCompraPendiente(compra);
-
-                if (usuarioAutenticado) {
-                  navigate("/pago");
-                } else {
-                  navigate("/login");
-                }
-              }}
-            />
-          }
-        />
-
-
-        <Route
-          path="/login"
-          element={
-            <Login
-              iniciarSesion={manejarInicioSesion}
-              irARegistro={() => navigate("/registro")}
-              irARecuperar={() => navigate("/recuperar")}
-              error={error}
-              onSuccess={() => { }}
-            />
-          }
-        />
-
-        <Route
-          path="/registro"
-          element={
-            <Registro
-              registrarUsuario={registrarUsuario}
-              irALogin={() => navigate("/login")}
-              error={error}
-            />
-          }
-        />
-
-
-        <Route
-          path="/pago"
-          element={
-            !compraPendiente ? (
-              <Navigate to="/" replace />
-            ) : !usuarioAutenticado ? (
-              <Navigate to="/login" replace />
-            ) : (
-              <Pago
-                compra={compraPendiente}
-                pagar={finalizarPago}
-                volver={() =>
-                  navigate(
-                    `/eventos/${compraPendiente.eventoId}/tiquetes`
-                  )
-                }
-              />
-            )
-          }
-        />
-
-        <Route
-          path="/boleto"
-          element={
-            compraParaMostrar ? (
-              <Boleto
-                compra={compraParaMostrar}
-                usuario={usuarioAutenticado}
-                volver={volverAlInicio}
-              />
-            ) : (
-              <Navigate to="/" replace />
-            )
-          }
-        />
-
-
-
-        <Route
-          path="/admin"
-          element={
-            !usuarioAutenticado ? (
-              <Navigate to="/login" replace />
-            ) : usuarioAutenticado.rol !== "administrador" ? (
-              <Navigate to="/" replace />
-            ) : (
-              <AdminHome
-                usuario={usuarioAutenticado}
-                explorarEventos={() => navigate("/eventos")}
-                gestionarUsuarios={() => navigate("/admin/usuarios")}
-                verReportes={() => navigate("/admin/reportes")}
-                cerrarSesion={() => {
-                  cerrarSesion();
-                  navigate("/login");
-                }}
-              />
-            )
-          }
-        />
-
-
-
-        <Route
-          path="/admin"
-          element={
-            !usuarioAutenticado ? (
-              <Navigate to="/login" replace />
-            ) : usuarioAutenticado.rol !== "administrador" ? (
-              <Navigate to="/" replace />
-            ) : (
-              <AdminHome
-                usuario={usuarioAutenticado}
-                explorarEventos={() => navigate("/eventos")}
-                gestionarUsuarios={() => navigate("/admin/usuarios")}
-                verReportes={() => navigate("/admin/reportes")}
-                cerrarSesion={() => {
-                  cerrarSesion();
-                  navigate("/login");
-                }}
-              />
-            )
-          }
-        />
-        <Route
-          path="/admin/usuarios"
-          element={
-            !usuarioAutenticado ? (
-              <Navigate to="/login" replace />
-            ) : usuarioAutenticado.rol !== "administrador" ? (
-              <Navigate to="/" replace />
-            ) : (
-              <GestionUsuarios
-                usuarios={usuarios}
-                actualizarUsuario={actualizarUsuario}
-                volver={() => navigate("/admin")}
-              />
-            )
-          }
-        />
-
-        <Route
-          path="/admin/reportes"
-          element={
-            !usuarioAutenticado ? (
-              <Navigate to="/login" replace />
-            ) : usuarioAutenticado.rol !== "administrador" ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Reportes volver={() => navigate("/admin")} />
-            )
-          }
-        />
-
-
-      </Routes>
-
-    </>
-  );
+    <Outlet
+      context={{
+        usuarios,
+        usuarioAutenticado,
+        manejarInicioSesion,
+        registrarUsuario,
+        actualizarUsuario,
+        cerrarSesion,
+        error,
+        compraPendiente,
+        setCompraPendiente,
+        finalizarPago,
+        compraParaMostrar,
+        volverAlInicio
+      }}
+    />
+  </>
+);
 }
-
 export default App;
