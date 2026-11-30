@@ -1,282 +1,169 @@
-
-import { useEffect, useState } from "react";
-import { useAuth } from "./hooks/useAuth";
-
-import Login from "./pages/auth/Login";
+import AdminHome from "./pages/admin/AdminHome";
 import Registro from "./pages/auth/Registro";
-import Recuperar from "./pages/auth/Recuperar";
-import GestionUsuarios from "./pages/usuarios/GestionUsuarios";
-import Eventos from "./pages/eventos/Eventos";
-import Carrito from "./pages/carrito/Carrito";
+import {
+  Navigate,
+  Outlet,
+  useNavigate,
+  useLocation,
+  useParams
+} from "react-router-dom";
+import { useState } from "react";
+
+import Home from "./pages/Home";
+import Events from "./pages/Events";
+import EventDetail from "./pages/EventDetail";
+import Header from "./components/Header";
+import TicketSelection from "./pages/TicketSelection";
+import Login from "./pages/auth/Login";
 import Pago from "./pages/pagos/Pago";
 import Boleto from "./pages/boletos/Boleto";
+import GestionUsuarios from "./pages/usuarios/GestionUsuarios";
 import Reportes from "./pages/reportes/Reportes";
+import events from "./data/events";
+import { useAuth } from "./hooks/useAuth";
 
-import "./App.css";
 
-function obtenerUltimoBoleto() {
-  try {
-    const boletos = JSON.parse(
-      localStorage.getItem("unify_boletos") || "[]"
-    );
+function EventDetailRoute() {
+  const { id } = useParams();
+  const event = events.find((item) => item.id === Number(id));
 
-    return boletos.length > 0
-      ? boletos[boletos.length - 1]
-      : null;
-  } catch {
-    return null;
-  }
+  return <EventDetail event={event} />;
+}
+
+function TicketSelectionRoute({ onContinuar }) {
+  const { id } = useParams();
+  const event = events.find((item) => item.id === Number(id));
+
+  return (
+    <TicketSelection
+      event={event}
+      onContinuar={onContinuar}
+    />
+  );
 }
 
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [compraPendiente, setCompraPendiente] = useState(null);
+  const [compraFinalizada, setCompraFinalizada] = useState(null);
+
   const {
-    usuario,
     usuarios,
-    error,
+    usuario: usuarioAutenticado,
     iniciarSesion,
     registrarUsuario,
     actualizarUsuario,
     cerrarSesion,
-    setError
+    error
   } = useAuth();
 
-  const [vista, setVista] = useState("login");
-  const [compra, setCompra] = useState(null);
-  const [eventoSeleccionado, setEventoSeleccionado] = useState(null);
-  const [compraFinal, setCompraFinal] = useState(obtenerUltimoBoleto);
+  const manejarInicioSesion = (correo, password) => {
+    const exito = iniciarSesion(correo, password);
 
-  useEffect(() => {
-    if (
-      usuario &&
-      compraFinal &&
-      compraFinal.usuarioCorreo === usuario.correo
-    ) {
-      setVista("boleto");
-    }
-  }, [usuario, compraFinal]);
+    if (exito) {
+      const cuenta = usuarios.find(
+        (u) => u.correo.toLowerCase() === correo.toLowerCase()
+      );
 
-  function irALogin() {
-    setError("");
-    setVista("login");
-  }
-
-  function irARegistro() {
-    setError("");
-    setVista("registro");
-  }
-
-  function irARecuperar() {
-    setError("");
-    setVista("recuperar");
-  }
-
-  function seleccionarEvento(evento) {
-    setEventoSeleccionado(evento);
-    setVista("carrito");
-  }
-
-  function continuarAlPago(datosCompra) {
-    if (
-      !datosCompra ||
-      !datosCompra.cantidad ||
-      !datosCompra.precio ||
-      !datosCompra.total
-    ) {
-      setError("No se encontraron los datos de la compra.");
-      setVista("eventos");
-      return;
+      if (cuenta?.rol === "administrador") {
+        navigate("/admin");
+      } else if (compraPendiente) {
+        navigate("/pago");
+      } else {
+        navigate("/eventos");
+      }
     }
 
-    setCompra(datosCompra);
-    setVista("pago");
-  }
+    return exito;
+  };
 
-  function procesarPago(datosCompra) {
-    if (
-      !usuario ||
-      !datosCompra ||
-      !datosCompra.cantidad ||
-      !datosCompra.precio ||
-      !datosCompra.total
-    ) {
-      setCompra(null);
-      setVista("eventos");
-      return;
-    }
 
-    const compraPagada = {
-      ...datosCompra,
-      usuarioCorreo: usuario.correo,
-      codigo: `UNI-${Date.now().toString().slice(-8)}`,
+  function finalizarPago(compra) {
+    const compraConfirmada = {
+      ...compra,
+      cantidad: compra.cantidadTotal,
+      codigo: `UN-${Date.now()}-${Math.random()
+        .toString(36)
+        .substring(2, 8)
+        .toUpperCase()}`,
       fecha: new Date().toLocaleDateString()
     };
 
-    const boletosGuardados = JSON.parse(
-      localStorage.getItem("unify_boletos") || "[]"
-    );
+    // Recuperar las compras anteriores
+    let boletosGuardados = [];
 
-    const nuevosBoletos = [
-      ...boletosGuardados,
-      compraPagada
-    ];
+    try {
+      boletosGuardados = JSON.parse(
+        localStorage.getItem("unify_boletos") || "[]"
+      );
+
+      if (!Array.isArray(boletosGuardados)) {
+        boletosGuardados = [];
+      }
+    } catch {
+      boletosGuardados = [];
+    }
+
+    // Guardar la nueva compra
+    boletosGuardados.push(compraConfirmada);
 
     localStorage.setItem(
       "unify_boletos",
-      JSON.stringify(nuevosBoletos)
+      JSON.stringify(boletosGuardados)
     );
 
-    setCompraFinal(compraPagada);
-    setCompra(null);
-    setVista("boleto");
+    // Actualizar el estado y mostrar el boleto
+    setCompraFinalizada(compraConfirmada);
+
+    navigate("/boleto", {
+      state: { compra: compraConfirmada }
+    });
   }
 
-  function salir() {
-    cerrarSesion();
-    setCompra(null);
-    setEventoSeleccionado(null);
-    setVista("login");
+
+  function volverAlInicio() {
+    setCompraPendiente(null);
+    setCompraFinalizada(null);
+    navigate("/");
   }
 
-  if (!usuario) {
-    if (vista === "recuperar") {
-      return <Recuperar irALogin={irALogin} />;
-    }
-
-    if (vista === "registro") {
-      return (
-        <Registro
-          registrarUsuario={registrarUsuario}
-          irALogin={irALogin}
-          error={error}
-        />
-      );
-    }
-
-    return (
-      <Login
-        iniciarSesion={iniciarSesion}
-        irARegistro={irARegistro}
-        irARecuperar={irARecuperar}
-        error={error}
-      />
-    );
-  }
-
-  if (vista === "usuarios" && usuario.rol === "administrador") {
-    return (
-      <GestionUsuarios
-        usuarios={usuarios}
-        actualizarUsuario={actualizarUsuario}
-        volver={() => setVista("inicio")}
-      />
-    );
-  }
-
-  if (vista === "reportes" && usuario.rol === "administrador") {
-    return <Reportes volver={() => setVista("inicio")} />;
-  }
-
-  if (vista === "eventos") {
-    return (
-      <Eventos
-        seleccionarEvento={seleccionarEvento}
-        volver={() => setVista("inicio")}
-      />
-    );
-  }
-
-  if (vista === "carrito") {
-    if (!eventoSeleccionado) {
-      return (
-        <main className="bienvenida">
-          <h1>Selecciona un evento primero</h1>
-          <button onClick={() => setVista("eventos")}>
-            Ver eventos
-          </button>
-        </main>
-      );
-    }
-
-    return (
-      <Carrito
-        evento={eventoSeleccionado}
-        continuar={continuarAlPago}
-        volver={() => setVista("eventos")}
-      />
-    );
-  }
-
-  if (vista === "pago") {
-    if (!compra) {
-      return (
-        <main className="bienvenida">
-          <h1>No hay ninguna compra seleccionada</h1>
-          <p>Selecciona tus boletos antes de continuar al pago.</p>
-          <button onClick={() => setVista("carrito")}>
-            Ir al carrito
-          </button>
-        </main>
-      );
-    }
-
-    return (
-      <Pago
-        compra={compra}
-        pagar={procesarPago}
-        volver={() => setVista("carrito")}
-      />
-    );
-  }
-
-  if (vista === "boleto" && compraFinal) {
-    if (compraFinal.usuarioCorreo !== usuario.correo) {
-      return (
-        <main className="bienvenida">
-          <h1>No tienes acceso a este boleto</h1>
-          <button onClick={() => setVista("inicio")}>
-            Volver al inicio
-          </button>
-        </main>
-      );
-    }
-
-    return (
-      <Boleto
-        compra={compraFinal}
-        usuario={usuario}
-        volver={() => setVista("inicio")}
-      />
-    );
-  }
+  const compraParaMostrar =
+    compraFinalizada || location.state?.compra;
+  console.log("COMPRA FINALIZADA:", compraFinalizada);
+  console.log("ESTADO DE NAVEGACIÓN:", location.state);
+  console.log("COMPRA PARA MOSTRAR:", compraParaMostrar);
+  console.log("RUTA ACTUAL:", location.pathname);
 
   return (
-    <main className="bienvenida">
-      <h1>¡Bienvenido a UNiFY!</h1>
-      <h2>{usuario.nombre}</h2>
-      <p>Rol: {usuario.rol}</p>
-      <p>Descubre nuevas experiencias y disfruta tus eventos favoritos.</p>
+  <>
+    <Header
+      usuario={usuarioAutenticado}
+      cerrarSesion={() => {
+        cerrarSesion();
+        setCompraPendiente(null);
+        navigate("/login");
+      }}
+    />
 
-      <button onClick={() => setVista("eventos")}>
-        Explorar eventos
-      </button>
-
-      {usuario.rol === "administrador" && (
-        <>
-          <button onClick={() => setVista("usuarios")}>
-            Gestionar usuarios
-          </button>
-
-          <button onClick={() => setVista("reportes")}>
-            Reportes y analítica
-          </button>
-        </>
-      )}
-
-      <button onClick={salir}>
-        Cerrar sesión
-      </button>
-    </main>
-  );
+    <Outlet
+      context={{
+        usuarios,
+        usuarioAutenticado,
+        manejarInicioSesion,
+        registrarUsuario,
+        actualizarUsuario,
+        cerrarSesion,
+        error,
+        compraPendiente,
+        setCompraPendiente,
+        finalizarPago,
+        compraParaMostrar,
+        volverAlInicio
+      }}
+    />
+  </>
+);
 }
-
 export default App;

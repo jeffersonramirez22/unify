@@ -3,14 +3,25 @@ import { useState } from "react";
 import "./Auth.css";
 import logoUnify from "../../assets/logo-unify.png";
 
-function Login({ iniciarSesion, irARegistro, irARecuperar, error }) {
+function Login({
+  iniciarSesion,
+  irARegistro,
+  irARecuperar,
+  error,
+  onSuccess
+}) {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
 
-  function manejarEnvio(e) {
-    e.preventDefault();
-    iniciarSesion(correo, password);
+ function manejarEnvio(e) {
+  e.preventDefault();
+
+  const exito = iniciarSesion(correo, password);
+
+  if (exito) {
+    onSuccess();
   }
+}
 
   return (
     <main className="auth-container">

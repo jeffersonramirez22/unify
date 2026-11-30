@@ -21,9 +21,13 @@ function Boleto({ compra, usuario, volver }) {
     );
   }
 
-  const zona = compra.zona || compra.tipo;
-  const precio = Number(compra.precio || 0);
-  const total = Number(compra.total || 0);
+  const datosQR = JSON.stringify({
+    codigo: compra.codigo,
+    evento: compra.evento,
+    zonas: compra.zonas,
+    cantidadTotal: compra.cantidadTotal,
+    total: compra.total,
+  });
 
   return (
     <main className="boleto-container">
@@ -37,7 +41,6 @@ function Boleto({ compra, usuario, volver }) {
 
         <div className="boleto-detalle">
 
-          {/* LOGO ORIGINAL DE UNIFY */}
           <header
             className="boleto-encabezado"
             style={{
@@ -57,9 +60,11 @@ function Boleto({ compra, usuario, volver }) {
           <div className="boleto-separador" />
 
           <h3>{compra.evento}</h3>
-          <p>Zona {zona}</p>
+          <p>{compra.lugar}</p>
+          <p>{compra.fechaEvento}</p>
 
           <div className="boleto-info">
+
             <div>
               <small>Asistente</small>
               <strong>
@@ -68,23 +73,39 @@ function Boleto({ compra, usuario, volver }) {
             </div>
 
             <div>
-              <small>Zona seleccionada</small>
-              <strong>{zona}</strong>
-            </div>
-
-            <div>
-              <small>Precio por boleto</small>
-              <strong>${precio.toFixed(2)}</strong>
-            </div>
-
-            <div>
               <small>Cantidad de boletos</small>
-              <strong>{compra.cantidad}</strong>
+              <strong>{compra.cantidadTotal}</strong>
+            </div>
+
+            <div>
+              <small>Zonas seleccionadas</small>
+              {compra.zonas.map((zona) => (
+                <strong key={zona.id}>
+                  {zona.nombre} x {zona.cantidad} — $
+                  {Number(zona.subtotal).toFixed(2)}
+                </strong>
+              ))}
+            </div>
+
+            <div>
+              <small>Subtotal</small>
+              <strong>
+                ${Number(compra.subtotal).toFixed(2)}
+              </strong>
+            </div>
+
+            <div>
+              <small>Cargo por servicio</small>
+              <strong>
+                ${Number(compra.cargoServicio).toFixed(2)}
+              </strong>
             </div>
 
             <div>
               <small>Total pagado</small>
-              <strong>${total.toFixed(2)}</strong>
+              <strong>
+                ${Number(compra.total).toFixed(2)}
+              </strong>
             </div>
 
             <div>
@@ -99,12 +120,13 @@ function Boleto({ compra, usuario, volver }) {
                   new Date().toLocaleDateString()}
               </strong>
             </div>
+
           </div>
 
           <div className="boleto-qr">
             <div className="boleto-qr-marco">
               <QRCodeSVG
-                value={`UNIFY|${compra.codigo}|${compra.evento}|${zona}|${compra.cantidad}|${total}`}
+                value={datosQR}
                 size={180}
                 level="H"
                 bgColor="#FFFFFF"
@@ -117,15 +139,14 @@ function Boleto({ compra, usuario, volver }) {
               </strong>
             </div>
 
-            <small>
-              Escanea tu código de boleto
-            </small>
+            <small>Escanea tu código de boleto</small>
           </div>
 
           <p className="boleto-nota">
             Presenta este boleto como comprobante
             de tu compra.
           </p>
+
         </div>
 
         <button

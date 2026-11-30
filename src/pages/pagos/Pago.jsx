@@ -24,17 +24,35 @@ function Pago({ compra, pagar, volver }) {
       return;
     }
 
-    const cantidad = Number(compra.cantidad);
-    const precio = Number(compra.precio);
     const total = Number(compra.total);
+    const subtotal = Number(compra.subtotal);
+    const cargoServicio = Number(compra.cargoServicio);
+
+    const zonasValidas =
+      Array.isArray(compra.zonas) &&
+      compra.zonas.length > 0 &&
+      compra.zonas.every((zona) =>
+        Number.isInteger(zona.cantidad) &&
+        zona.cantidad > 0 &&
+        Number.isFinite(zona.precio) &&
+        zona.precio > 0 &&
+        Math.abs(
+          zona.subtotal - zona.precio * zona.cantidad
+        ) < 0.01
+      );
+
+    const subtotalCalculado = compra.zonas?.reduce(
+      (acumulado, zona) => acumulado + zona.subtotal,
+      0
+    );
 
     if (
-      !Number.isInteger(cantidad) ||
-      cantidad <= 0 ||
-      !Number.isFinite(precio) ||
-      precio <= 0 ||
+      !zonasValidas ||
+      !Number.isFinite(subtotal) ||
+      !Number.isFinite(cargoServicio) ||
       !Number.isFinite(total) ||
-      Math.abs(total - cantidad * precio) > 0.01
+      Math.abs(subtotal - subtotalCalculado) > 0.01 ||
+      Math.abs(total - (subtotal + cargoServicio)) > 0.01
     ) {
       setError("Los datos de la compra no son válidos.");
       return;
@@ -94,12 +112,18 @@ function Pago({ compra, pagar, volver }) {
         <div className="pago-resumen">
           <h2>{compra?.evento}</h2>
 
-          <p>Zona: {compra?.zona || compra?.tipo}</p>
-          <p>Cantidad: {compra?.cantidad}</p>
+          {compra?.zonas?.map((zona) => (
+            <p key={zona.id}>
+              {zona.nombre} x {zona.cantidad} — $
+              {Number(zona.subtotal).toFixed(2)}
+            </p>
+          ))}
 
+          <p>Entradas: {compra?.cantidadTotal}</p>
+          <p>Subtotal: ${Number(compra?.subtotal || 0).toFixed(2)}</p>
           <p>
-            Precio por boleto: $
-            {Number(compra?.precio || 0).toFixed(2)}
+            Cargo por servicio: $
+            {Number(compra?.cargoServicio || 0).toFixed(2)}
           </p>
 
           <strong>

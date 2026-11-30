@@ -1,37 +1,44 @@
 
+/* FUENTES PERSONALIZADAS */
 @font-face {
   font-family: "Ibarra Real Nova";
-  src: url("./fonts/IbarraRealNova-Regular.ttf") format("truetype");
+  src: url("./IbarraRealNova-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Ibarra Real Nova";
-  src: url("./fonts/IbarraRealNova-SemiBold.ttf") format("truetype");
+  src: url("./IbarraRealNova-SemiBold.ttf") format("truetype");
   font-weight: 600;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Ibarra Real Nova";
-  src: url("./fonts/IbarraRealNova-Bold.ttf") format("truetype");
+  src: url("./IbarraRealNova-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
 }
 
+/* CONFIGURACIÓN GENERAL */
 :root {
   font-family: "Ibarra Real Nova", serif;
-  color: #243B64;
-  background: #F8F6F0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  color:  #000000;;
+  background-color: #F8F6F0;
 }
 
+/* MODELO DE CAJA */
 * {
   box-sizing: border-box;
 }
 
+/* ESTRUCTURA PRINCIPAL */
 html,
 body,
 #root {
@@ -42,30 +49,34 @@ body,
   padding: 0;
 }
 
+/* FONDO GENERAL */
 html,
 body {
   background-color: #F8F6F0;
 }
 
+/* CUERPO DE LA PÁGINA */
 body {
   display: block;
   overflow-x: hidden;
 }
 
+/* CONTENEDOR DE REACT */
 #root {
   max-width: none;
   text-align: initial;
 }
 
+/* ELEMENTOS DE FORMULARIO */
 button,
 input,
 select,
 textarea {
   font: inherit;
 }
-html,
-body,
-#root,
-#root * {
-  font-family: "Ibarra Real Nova", serif;
+
+/* ENLACES */
+a {
+  color: inherit;
+  text-decoration: none;
 }
